@@ -48,7 +48,7 @@ const ShopContextProvider = (props) => {
             try {
                 await axios.post(
                     backendUrl + '/api/cart/add',
-                    { itemId, size: hasSizes ? size : null },
+                    { itemId, size: hasSizes ? size : 'default' },
                     { headers: { token } }
                 );
             } catch (error) {

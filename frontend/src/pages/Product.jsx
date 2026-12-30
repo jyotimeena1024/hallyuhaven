@@ -24,7 +24,7 @@ const Product = () => {
 
   useEffect(() => {
     fetchProductData();
-  }, [productId]);
+  }, [productId, products]);
 
   // Modified handleAddToCart to pass the hasSizes flag
   const handleAddToCart = () => {
@@ -105,7 +105,7 @@ const Product = () => {
         
       </div>
       {/*display related products */}
-      <RelatedProducts category={productData.category} subCategory={productData.subCategory}/>
+      <RelatedProducts category={productData.category} subCategory={productData.subCategory} currentProductId={productData._id}/>
     </div>
   ) : (
     <div className="opacity-0"></div>

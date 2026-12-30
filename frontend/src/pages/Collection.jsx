@@ -39,7 +39,7 @@ const Collection = () => {
           (typeof product.name === 'string' && product.name.toLowerCase().includes(searchTerm)) ||
           (typeof product.description === 'string' && product.description.toLowerCase().includes(searchTerm)) ||
           (typeof product.category === 'string' && product.category.toLowerCase().includes(searchTerm)) ||
-          (typeof product.subCategory === 'string' && product.subCategory.toLowerCase().includes(searchTerm))
+          [product.subCategory].flat().some(sub => String(sub).toLowerCase().includes(searchTerm))
         );
       });
     }
@@ -47,10 +47,8 @@ const Collection = () => {
     // Apply subcategory filters
     if (selectedSubcategories.length > 0) {
       currentFiltered = currentFiltered.filter((product) => {
-        const productCategorySub = (typeof product.category === 'string' && typeof product.subCategory === 'string') 
-                                   ? `${product.category}|${product.subCategory}` 
-                                   : null;
-        return productCategorySub && selectedSubcategories.includes(productCategorySub);
+        // subCategory is stored as a list
+        return [product.subCategory].flat().some(sub => selectedSubcategories.includes(`${product.category}|${sub}`));
       });
     }
 

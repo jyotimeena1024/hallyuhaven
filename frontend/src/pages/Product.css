@@ -116,7 +116,7 @@
     margin-top: 1.25rem;
     display: flex;
     flex-direction: column;
-    line-height: 0;
+    line-height: 1.6;
   }
   .description-review-container {
     display: flex;

@@ -1,5 +1,6 @@
 import orderModel from "../models/orderModel.js"
 import userModel from "../models/userModel.js"
+import productModel from "../models/productModel.js"
 import razorpay from 'razorpay'
 
 const currency='INR'
@@ -9,9 +10,26 @@ const razorpayInstance=new razorpay({
     key_secret:process.env.RAZORPAY_KEY_SECRET
 })
 
+const DELIVERY_FEE=10 // keep in step with delivery_fee in the shop's ShopContext.jsx
+
+// Works out the total from the saved prices, never from what the browser sent.
+const orderTotal=async(items)=>{
+    if(!Array.isArray(items)||items.length===0) throw new Error("Your cart is empty")
+    let total=DELIVERY_FEE
+    for(const item of items){
+        const product=await productModel.findById(String(item._id))
+        if(!product) throw new Error("A product in your cart is no longer available")
+        if(!Number.isInteger(item.quantity)||item.quantity<1) throw new Error("Invalid quantity")
+        item.price=product.price
+        total+=product.price*item.quantity
+    }
+    return total
+}
+
 const placeOrder= async(req,res)=>{
     try {
-       const {userId,items,amount,address}=req.body
+       const {userId,items,address}=req.body
+       const amount=await orderTotal(items)
        const orderData={
         userId,
         items,
@@ -33,7 +51,8 @@ const placeOrder= async(req,res)=>{
 
 const placeOrderRazorpay= async(req,res)=>{
     try {
-        const {userId,items,amount,address}=req.body
+        const {userId,items,address}=req.body
+       const amount=await orderTotal(items)
         const orderData={
             userId,
             items,
@@ -46,7 +65,7 @@ const placeOrderRazorpay= async(req,res)=>{
         const newOrder=new orderModel(orderData)
         await newOrder.save()
         const options={
-            amount:amount*100,
+            amount:Math.round(amount*100),
             currency,
             receipt:newOrder._id.toString()
             }
